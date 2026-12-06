@@ -78,6 +78,9 @@ export async function loadGuideFile(
   }
 
   const text = await read(source.path);
+  if (Buffer.byteLength(text, "utf8") > MAX_GUIDE_BYTES) {
+    throw new Error(`guide file exceeds ${MAX_GUIDE_BYTES} bytes`);
+  }
   let value: unknown;
   try {
     value = JSON.parse(text);
