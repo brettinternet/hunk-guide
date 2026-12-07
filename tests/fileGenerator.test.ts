@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { loadGuideFile, resolveGuideFile } from "../src/generators/file.ts";
+import { loadGuideFile, MAX_GUIDE_BYTES, resolveGuideFile } from "../src/generators/file.ts";
 
 const json = JSON.stringify({
   version: 1,
@@ -76,5 +76,14 @@ describe("loadGuideFile", () => {
       }),
     ).rejects.toThrow("exceeds");
     expect(read).toBeFalse();
+  });
+
+  test("rejects input that grows beyond the limit after its size check", async () => {
+    await expect(
+      loadGuideFile(source, {
+        size: async () => json.length,
+        read: async () => "x".repeat(MAX_GUIDE_BYTES + 1),
+      }),
+    ).rejects.toThrow("exceeds");
   });
 });
