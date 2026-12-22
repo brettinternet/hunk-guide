@@ -260,7 +260,7 @@ mise exec hunk -- hunk --version
 
 Keep the linked build directory in place. `mise.local.toml` is ignored and copied into development worktrees; the shared toolchain does not depend on a machine-local build. This snapshot still reports `0.23.0`, so use the pinned commit, not the version string, to identify it.
 
-The development dependency uses the latest published `hunkdiff` (`0.23.0`, API 29). `src/hunk-v30.d.ts` bridges only the unreleased public declarations; it adds no runtime fallback. Remove it when the npm release includes API 30. Compatibility checks against the built upstream declarations must exclude this bridge.
+The development dependency uses `hunkdiff` `0.26.0`, which includes the API 30+ public declarations directly.
 
 For an interactive smoke test, run the fixture above and check section navigation (`Alt+J/K`), sticky Show all (`Alt+A`), and closing Guide (`Alt+G`) without losing normal diff navigation. Do not launch this TUI as an unattended check.
 
