@@ -70,6 +70,25 @@ function stringAt(
   return normalized;
 }
 
+function relativePathAt(value: unknown, path: string): string {
+  if (typeof value !== "string") fail(path, "expected a string");
+  if (!value || value !== value.trim()) fail(path, "expected a non-empty relative path");
+  if (
+    value.includes("\\") ||
+    value.includes("\0") ||
+    value.startsWith("/") ||
+    /^[A-Za-z]:/.test(value)
+  ) {
+    fail(path, "must be a normalized relative slash-separated path");
+  }
+  const segments = value.split("/");
+  if (segments.some((segment) => !segment || segment === "." || segment === "..")) {
+    fail(path, "must not contain dot or empty path segments");
+  }
+  if (value.length > LIMITS.path) fail(path, `must be at most ${LIMITS.path} characters`);
+  return value;
+}
+
 function lineAt(value: unknown, path: string): number {
   if (!Number.isSafeInteger(value) || (value as number) < 1) {
     fail(path, "expected a positive integer");
@@ -87,7 +106,7 @@ function parseTarget(value: unknown, path: string): GuideTarget {
   assertKeys(target, path, ["id", "path", "side", "startLine", "endLine", "symbol"]);
 
   const id = stringAt(target.id, `${path}.id`, { max: LIMITS.id })!;
-  const targetPath = stringAt(target.path, `${path}.path`, { max: LIMITS.path })!;
+  const targetPath = relativePathAt(target.path, `${path}.path`);
   const side = target.side ?? "new";
   if (side !== "old" && side !== "new") fail(`${path}.side`, 'expected "old" or "new"');
   const startLine = lineAt(target.startLine, `${path}.startLine`);
