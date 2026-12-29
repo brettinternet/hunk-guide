@@ -70,23 +70,29 @@ function stringAt(
   return normalized;
 }
 
-function relativePathAt(value: unknown, path: string): string {
-  if (typeof value !== "string") fail(path, "expected a string");
-  if (!value || value !== value.trim()) fail(path, "expected a non-empty relative path");
+/** Return why a guide target path is not a normalized repository-relative path. */
+export function relativePathError(value: unknown): string | undefined {
+  if (typeof value !== "string") return "expected a string";
+  if (!value || value !== value.trim()) return "expected a non-empty relative path";
   if (
     value.includes("\\") ||
     value.includes("\0") ||
     value.startsWith("/") ||
     /^[A-Za-z]:/.test(value)
   ) {
-    fail(path, "must be a normalized relative slash-separated path");
+    return "must be a normalized relative slash-separated path";
   }
-  const segments = value.split("/");
-  if (segments.some((segment) => !segment || segment === "." || segment === "..")) {
-    fail(path, "must not contain dot or empty path segments");
+  if (value.split("/").some((segment) => !segment || segment === "." || segment === "..")) {
+    return "must not contain dot or empty path segments";
   }
-  if (value.length > LIMITS.path) fail(path, `must be at most ${LIMITS.path} characters`);
-  return value;
+  if (value.length > LIMITS.path) return `must be at most ${LIMITS.path} characters`;
+  return undefined;
+}
+
+function relativePathAt(value: unknown, path: string): string {
+  const error = relativePathError(value);
+  if (error) fail(path, error);
+  return value as string;
 }
 
 function lineAt(value: unknown, path: string): number {

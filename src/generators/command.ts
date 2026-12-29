@@ -6,7 +6,7 @@ import type {
   ExtensionReviewSnapshot,
 } from "hunkdiff/extension";
 
-import { parseGuide, type GuideDocument } from "../model.ts";
+import { parseGuide, relativePathError, type GuideDocument } from "../model.ts";
 
 export const COMMAND_PROTOCOL_VERSION = 1 as const;
 export const ACCEPTED_GUIDE_VERSIONS = [1] as const;
@@ -409,20 +409,8 @@ function validateGeneratedTargetFields(rawGuide: unknown) {
         );
       if (target.side !== "old" && target.side !== "new")
         throw new CommandProtocolError(`${path}.side: expected old or new`);
-      if (typeof target.path !== "string" || !target.path || target.path !== target.path.trim())
-        throw new CommandProtocolError(`${path}.path: expected a non-empty relative path`);
-      if (
-        target.path.includes("\\") ||
-        target.path.includes("\0") ||
-        target.path.startsWith("/") ||
-        /^[A-Za-z]:/.test(target.path)
-      )
-        throw new CommandProtocolError(
-          `${path}.path: must be normalized relative slash-separated path`,
-        );
-      const segments = target.path.split("/");
-      if (segments.some((segment) => !segment || segment === "." || segment === ".."))
-        throw new CommandProtocolError(`${path}.path: must not contain dot or empty path segments`);
+      const pathError = relativePathError(target.path);
+      if (pathError) throw new CommandProtocolError(`${path}.path: ${pathError}`);
     });
   });
 }
