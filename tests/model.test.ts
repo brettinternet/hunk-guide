@@ -55,6 +55,42 @@ describe("parseGuide", () => {
       {
         ...valid,
         sections: [
+          {
+            ...valid.sections[0],
+            targets: [{ ...valid.sections[0]!.targets[0], path: "src//types.ts" }],
+          },
+        ],
+      },
+      "dot or empty path segments",
+    ],
+    [
+      {
+        ...valid,
+        sections: [
+          {
+            ...valid.sections[0],
+            targets: [{ ...valid.sections[0]!.targets[0], path: "../src/types.ts" }],
+          },
+        ],
+      },
+      "dot or empty path segments",
+    ],
+    [
+      {
+        ...valid,
+        sections: [
+          {
+            ...valid.sections[0],
+            targets: [{ ...valid.sections[0]!.targets[0], path: " src/types.ts " }],
+          },
+        ],
+      },
+      "non-empty relative path",
+    ],
+    [
+      {
+        ...valid,
+        sections: [
           ...valid.sections,
           { id: "other", title: "Other", targets: [{ ...valid.sections[0]!.targets[0] }] },
         ],

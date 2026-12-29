@@ -70,6 +70,31 @@ function stringAt(
   return normalized;
 }
 
+/** Return why a guide target path is not a normalized repository-relative path. */
+export function relativePathError(value: unknown): string | undefined {
+  if (typeof value !== "string") return "expected a string";
+  if (!value || value !== value.trim()) return "expected a non-empty relative path";
+  if (
+    value.includes("\\") ||
+    value.includes("\0") ||
+    value.startsWith("/") ||
+    /^[A-Za-z]:/.test(value)
+  ) {
+    return "must be a normalized relative slash-separated path";
+  }
+  if (value.split("/").some((segment) => !segment || segment === "." || segment === "..")) {
+    return "must not contain dot or empty path segments";
+  }
+  if (value.length > LIMITS.path) return `must be at most ${LIMITS.path} characters`;
+  return undefined;
+}
+
+function relativePathAt(value: unknown, path: string): string {
+  const error = relativePathError(value);
+  if (error) fail(path, error);
+  return value as string;
+}
+
 function lineAt(value: unknown, path: string): number {
   if (!Number.isSafeInteger(value) || (value as number) < 1) {
     fail(path, "expected a positive integer");
@@ -87,7 +112,7 @@ function parseTarget(value: unknown, path: string): GuideTarget {
   assertKeys(target, path, ["id", "path", "side", "startLine", "endLine", "symbol"]);
 
   const id = stringAt(target.id, `${path}.id`, { max: LIMITS.id })!;
-  const targetPath = stringAt(target.path, `${path}.path`, { max: LIMITS.path })!;
+  const targetPath = relativePathAt(target.path, `${path}.path`);
   const side = target.side ?? "new";
   if (side !== "old" && side !== "new") fail(`${path}.side`, 'expected "old" or "new"');
   const startLine = lineAt(target.startLine, `${path}.startLine`);
